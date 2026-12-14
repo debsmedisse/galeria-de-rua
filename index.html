@@ -3,743 +3,1968 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Galeria de Rua</title>
-  <meta name="theme-color" content="#111111" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>GALERIA DE RUA, Fragmentos marginais</title>
+
+  <!-- =========================================================
+       BLOCO 1: ESTILO VISUAL (PRETO NÃO-100%, BRANCO E VERMELHO)
+       ========================================================= -->
   <style>
     :root {
-      --bg: #0f0f10;
-      --surface: #18181b;
-      --surface-2: #222227;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --border: #2e2e36;
-      --accent: #f97316;
-      --accent-text: #111111;
-      --danger: #ef4444;
-      --ok: #22c55e;
+      --bg-fora: #101012;
+      --bg-app: #18181b;      /* Preto não-100% (grafite escuro) */
+      --bg-card: #222226;
+      --borda: #36363c;
+      --texto: #f4f3ef;       /* Branco quente / papel */
+      --texto-suave: #a8a6a1;
+      --destaque: #d92b2b;    /* Vermelho principal da pesquisa */
+      --destaque-hover: #b82020;
+      --destaque-texto: #f4f3ef;
+      --perigo: #ff5959;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 84px;
-    }
-
-    header.app-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 15, 16, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      background-color: var(--bg-fora);
+      color: var(--texto);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      min-height: 100vh;
     }
 
-    .brand {
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-app);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
+      border-left: 1px solid var(--borda);
+      border-right: 1px solid var(--borda);
+      position: relative;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.05rem;
-      letter-spacing: 0.02em;
-    }
-
-    .brand small {
-      color: var(--muted);
-      font-size: 0.75rem;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    button {
-      font: inherit;
-      cursor: pointer;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 8px 12px;
-    }
-
-    button:hover {
-      border-color: #4b4b57;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-
-    button.adm-btn.ativo {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: rgba(34, 197, 94, 0.55);
-      color: #86efac;
-      font-weight: 600;
-    }
-
-    main {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .status-bar {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .feed-list {
-      display: grid;
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .card img {
-      display: block;
-      width: 100%;
-      max-height: 380px;
-      object-fit: cover;
-      background: #09090b;
-    }
-
-    .card-body {
-      padding: 14px;
-    }
-
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 12px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .card-title {
-      margin: 0 0 6px;
-      font-size: 1rem;
-    }
-
-    .card-desc {
-      margin: 0 0 12px;
-      color: #e4e4e7;
-      font-size: 0.92rem;
-      white-space: pre-line;
-    }
-
-    .adm-acoes {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .adm-acoes button {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(15, 15, 16, 0.96);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 12px;
-      z-index: 20;
-    }
-
-    nav.bottom-nav button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 0.85rem;
-      padding: 6px 12px;
-    }
-
-    nav.bottom-nav button.ativo {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .modal-backdrop {
+    /* TELA 0: A PORTA DO CLUBE */
+    #tela-porta {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
+      background-color: #131315;
+      z-index: 999;
+      display: flex;
       justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      align-items: center;
+      padding: 24px;
     }
 
-    .modal-backdrop.aberto {
+    .caixa-porta {
+      width: 100%;
+      max-width: 380px;
+      border: 1.5px solid var(--texto);
+      padding: 28px 22px;
+      background-color: var(--bg-app);
+    }
+
+    .porta-etiqueta {
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--destaque);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: block;
+      font-weight: bold;
+    }
+
+    .caixa-porta p {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--texto);
+      margin-bottom: 14px;
+    }
+
+    .caixa-porta input {
+      width: 100%;
+      padding: 12px;
+      background: #121214;
+      border: 1px solid var(--borda);
+      color: var(--texto);
+      font-family: monospace;
+      font-size: 16px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .caixa-porta input:focus {
+      border-color: var(--destaque);
+    }
+
+    .btn-principal {
+      width: 100%;
+      padding: 13px;
+      background-color: var(--destaque);
+      color: var(--destaque-texto);
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+
+    .btn-principal:hover {
+      background-color: var(--destaque-hover);
+    }
+
+    .btn-principal:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-secundario {
+      padding: 8px 12px;
+      background-color: var(--bg-card);
+      color: var(--texto);
+      border: 1px solid var(--borda);
+      font-family: monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-secundario:hover {
+      border-color: var(--destaque);
+    }
+
+    .erro-porta {
+      color: var(--perigo);
+      font-family: monospace;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* MODAL / TELA SOBREPOSTA DE REGRAS DA COMUNIDADE */
+    #modal-regras {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(16, 16, 18, 0.88);
+      z-index: 900;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    #modal-regras.aberto {
       display: flex;
     }
 
-    .modal-box {
+    .caixa-regras {
       width: 100%;
-      max-width: 480px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      max-width: 400px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background-color: var(--bg-app);
+      border: 1.5px solid var(--destaque);
+      padding: 22px 20px;
     }
 
-    .modal-box h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
+    .regras-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
     }
 
-    .field {
+    .regras-tag {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--destaque);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: bold;
+    }
+
+    .caixa-regras h2 {
+      font-family: monospace;
+      font-size: 17px;
+      color: var(--texto);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .caixa-regras p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--texto);
       margin-bottom: 11px;
     }
 
-    .field label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 4px;
+    .alerta-territorio {
+      border-left: 3px solid var(--destaque);
+      background-color: var(--bg-card);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--texto);
+      margin-bottom: 14px;
     }
 
-    .field input,
-    .field textarea {
-      width: 100%;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 8px 10px;
-      font: inherit;
+    .lista-regras-curtas {
+      list-style: none;
+      margin-bottom: 16px;
     }
 
-    .field textarea {
-      min-height: 76px;
-      resize: vertical;
+    .lista-regras-curtas li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--texto);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--borda);
     }
 
-    .modal-actions {
+    .lista-regras-curtas li:last-child {
+      border-bottom: none;
+    }
+
+    .regras-acoes {
       display: flex;
-      justify-content: flex-end;
+      flex-direction: column;
       gap: 8px;
-      margin-top: 14px;
     }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .link-detalhes-regras {
+      background: none;
+      border: 1px solid var(--borda);
+      color: var(--texto-suave);
+      padding: 10px;
+      font-family: monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .link-detalhes-regras:hover {
+      color: var(--texto);
+      border-color: var(--texto);
+    }
+
+    /* TOPO */
+    header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--borda);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-app);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topo-marca h1 {
+      font-family: "Gloria Hallelujah", cursive, sans-serif;
+      font-size: 16.5px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--texto);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .topo-marca h1 .ponto-vermelho {
+      color: var(--destaque);
+    }
+
+    .topo-marca .cidades-topo {
+      font-family: monospace;
+      font-size: 9px;
+      letter-spacing: 0.6px;
+      color: var(--texto-suave);
+      display: block;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    main {
+      flex: 1;
+      padding-bottom: 92px;
+    }
+
+    .aba {
+      display: none;
       padding: 16px;
     }
 
-    .panel h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
+    .aba.ativa {
+      display: block;
+    }
+
+    .filtros-cidade {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .chip-cidade {
+      padding: 7px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--borda);
+      color: var(--texto);
+      font-size: 12px;
+      font-family: monospace;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip-cidade.ativo {
+      background: var(--destaque);
+      color: var(--destaque-texto);
+      border-color: var(--destaque);
+      font-weight: bold;
+    }
+
+    .aviso-sync {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--texto-suave);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    /* ABA 1: MAPA OPENSTREETMAP (LEAFLET) */
+    .barra-status-mapa {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: monospace;
+      font-size: 11.5px;
+      color: var(--texto-suave);
+      margin-bottom: 10px;
+    }
+
+    #mapa-principal {
+      width: 100%;
+      height: 58vh;
+      min-height: 320px;
+      border: 1px solid var(--borda);
+      background-color: #1c1c20;
+      z-index: 1;
+    }
+
+    .aviso-mapa-tiles {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--texto-suave);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .leaflet-tile-pane {
+      filter: brightness(0.86) contrast(1.06) saturate(0.88);
+    }
+
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip,
+    .leaflet-container .leaflet-popup-content-wrapper,
+    .leaflet-container .leaflet-popup-tip {
+      background-color: var(--bg-card) !important;
+      background: var(--bg-card) !important;
+      color: var(--texto) !important;
+      border: 1px solid var(--borda) !important;
+      border-radius: 0 !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    .leaflet-container a.leaflet-popup-close-button {
+      color: var(--texto-suave) !important;
+    }
+
+    .leaflet-container a.leaflet-popup-close-button:hover {
+      color: var(--destaque) !important;
+    }
+
+    .popup-pino {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--texto) !important;
+    }
+
+    .popup-pino div {
+      color: var(--texto) !important;
+      margin-bottom: 3px;
+    }
+
+    .popup-pino strong {
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+
+    .popup-pino .popup-cidade {
+      display: inline-block;
+      background: var(--destaque) !important;
+      color: var(--destaque-texto) !important;
+      font-family: monospace;
+      font-size: 10.5px;
+      font-weight: bold;
+      padding: 2px 6px;
+      margin-bottom: 6px;
+    }
+
+    .popup-pino .popup-tecnica {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 6px;
+      border: 1px solid var(--texto) !important;
+      background-color: var(--bg-app) !important;
+      color: var(--texto) !important;
+      font-family: monospace;
+      font-size: 10.5px;
+    }
+
+    .popup-pino img {
+      width: 100%;
+      max-height: 110px;
+      object-fit: cover;
+      margin-top: 6px;
+      border: 1px solid var(--borda);
+      display: block;
+    }
+
+    /* ABA 2: FEED CRONOLÓGICO & COMENTÁRIOS TIPO COMUNIDADE */
+    .card-pixo {
+      background-color: var(--bg-card);
+      border: 1px solid var(--borda);
+      margin-bottom: 18px;
+    }
+
+    .card-topo {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--borda);
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .tag-cidade {
+      background: var(--destaque);
+      padding: 3px 8px;
+      color: var(--texto);
+      font-family: "Gloria Hallelujah", cursive, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+
+    .card-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+      background: #141417;
+    }
+
+    .card-corpo {
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .card-linha {
+      margin-bottom: 6px;
+      color: var(--texto);
+    }
+
+    .card-linha strong {
+      color: var(--texto);
+      font-weight: 700;
+    }
+
+    .card-rodape-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .badge-tecnica {
+      display: inline-block;
+      padding: 3px 8px;
+      border: 1px solid var(--texto);
+      font-family: "Gloria Hallelujah", cursive, sans-serif;
+      font-size: 10.5px;
+      letter-spacing: 0.2px;
+      color: var(--texto);
+    }
+
+    .btn-comentar-toggle {
+      background: none;
+      border: 1px solid var(--borda);
+      color: var(--texto);
+      padding: 5px 10px;
+      font-family: monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-comentar-toggle:hover {
+      border-color: var(--destaque);
+    }
+
+    .secao-comentarios {
+      display: none;
+      border-top: 1px solid var(--borda);
+      background-color: #1b1b1f;
+      padding: 12px;
+    }
+
+    .secao-comentarios.aberta {
+      display: block;
+    }
+
+    .lista-comentarios {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .comentario-item {
+      background-color: var(--bg-card);
+      border-left: 2px solid var(--destaque);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .comentario-topo {
+      display: flex;
+      justify-content: space-between;
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--texto-suave);
+      margin-bottom: 4px;
+    }
+
+    .comentario-autor {
+      color: var(--texto);
+      font-weight: bold;
+    }
+
+    .comentario-texto {
+      color: var(--texto);
+      word-break: break-word;
+    }
+
+    .sem-comentarios {
+      font-family: monospace;
+      font-size: 11.5px;
+      color: var(--texto-suave);
+      margin-bottom: 10px;
+    }
+
+    .form-comentario {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-comentario input[type="text"],
+    .form-comentario textarea {
+      width: 100%;
+      padding: 9px 10px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--borda);
+      color: var(--texto);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-comentario input[type="text"]:focus,
+    .form-comentario textarea:focus {
+      border-color: var(--destaque);
+    }
+
+    .form-comentario textarea {
+      min-height: 62px;
+      resize: vertical;
+    }
+
+    .linha-anonimo {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--texto-suave);
+      cursor: pointer;
+    }
+
+    .linha-anonimo input[type="checkbox"] {
+      accent-color: var(--destaque);
+    }
+
+    .btn-enviar-comentario {
+      align-self: flex-end;
+      padding: 8px 14px;
+      background-color: var(--destaque);
+      color: var(--destaque-texto);
+      border: none;
+      font-family: monospace;
+      font-size: 11.5px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-enviar-comentario:hover {
+      background-color: var(--destaque-hover);
+    }
+
+    /* ABA 3: FORMULÁRIO DE REGISTRO */
+    .campo {
+      margin-bottom: 15px;
+    }
+
+    .campo label {
+      display: block;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--texto-suave);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .campo input[type="text"],
+    .campo input[type="date"],
+    .campo select {
+      width: 100%;
+      padding: 11px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--borda);
+      color: var(--texto);
+      font-size: 14px;
+    }
+
+    .campo input:focus,
+    .campo select:focus {
+      outline: none;
+      border-color: var(--destaque);
+    }
+
+    .preview-foto {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      margin-top: 10px;
+      border: 1px solid var(--borda);
+      display: none;
+    }
+
+    .check-aproximado {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--texto);
+      cursor: pointer;
+    }
+
+    .check-aproximado input[type="checkbox"] {
+      accent-color: var(--destaque);
+      width: 16px;
+      height: 16px;
+    }
+
+    #mini-mapa-pino {
+      width: 100%;
+      height: 190px;
+      border: 1px solid var(--borda);
+      background-color: #1c1c20;
+      z-index: 1;
+    }
+
+    .legenda-mini-mapa {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--texto-suave);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* ABA 4: BUSCA POR PALAVRA-CHAVE */
+    .barra-busca {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .barra-busca input {
+      flex: 1;
+      padding: 11px 12px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--borda);
+      color: var(--texto);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .barra-busca input:focus {
+      border-color: var(--destaque);
+    }
+
+    .btn-limpar {
+      padding: 0 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--borda);
+      color: var(--texto);
+      font-family: monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dica-busca {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--texto-suave);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .vazio-busca {
+      border: 1px dashed var(--borda);
+      padding: 24px 16px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--texto-suave);
+      background: #1c1c20;
+    }
+
+    /* ABA 5: PESQUISA E REGRAS DETALHADAS */
+    .bloco-pesquisa {
+      background: var(--bg-card);
+      border: 1px solid var(--borda);
+      padding: 18px;
+      line-height: 1.65;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .selo-pesquisa {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--texto-suave);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .bloco-pesquisa h2 {
+      font-family: monospace;
+      font-size: 16px;
+      color: var(--destaque);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .bloco-pesquisa h3 {
+      font-family: monospace;
+      font-size: 13.5px;
+      color: var(--texto);
+      margin-top: 14px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--borda);
+      padding-bottom: 4px;
+    }
+
+    .bloco-pesquisa p {
+      margin-bottom: 12px;
+      color: var(--texto);
+    }
+
+    .regras-detalhadas-lista {
+      padding-left: 18px;
+      margin-bottom: 12px;
+    }
+
+    .regras-detalhadas-lista li {
+      margin-bottom: 9px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--texto);
+    }
+
+    /* MENU FIXO INFERIOR (5 ITENS COM BOLINHA "+" NO MEIO) */
+    .menu-inferior {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background-color: #141417;
+      border-top: 1px solid var(--borda);
+      display: grid;
+      grid-template-columns: 1fr 1fr 68px 1fr 1fr;
+      align-items: center;
+      height: 68px;
+      z-index: 20;
+      padding: 0 4px;
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      color: var(--texto-suave);
+      font-family: monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      height: 100%;
+    }
+
+    .menu-btn.ativo {
+      color: var(--texto);
+      border-top: 2px solid var(--destaque);
+      font-weight: bold;
+    }
+
+    .menu-btn.bolinha-registro {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background-color: var(--destaque);
+      color: var(--destaque-texto);
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1;
+      padding: 0;
+      border: 2px solid var(--texto);
+    }
+
+    .menu-btn.bolinha-registro.ativo {
+      border-top: 2px solid var(--texto);
+      background-color: var(--destaque-hover);
     }
   </style>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Gloria+Hallelujah&display=swap"
+    rel="stylesheet"
+  />
+  <meta name="theme-color" content="#d92b2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Galeria de Rua" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <h1>GALERIA DE RUA</h1>
-      <small id="indicador-adm">Modo público</small>
-    </div>
-    <div class="header-actions">
-      <button type="button" id="btn-modo-adm" class="adm-btn" onclick="alternarModoAdm()">ADM</button>
-      <button type="button" class="primary" onclick="irParaAba('novo')">+ Registrar</button>
-    </div>
-  </header>
 
-  <main>
-    <div class="status-bar">
-      <span id="status-sinc">Conectado ao arquivo da rua</span>
-      <button type="button" onclick="carregarRegistros()">Atualizar</button>
-    </div>
+  <!-- =========================================================
+       BLOCO 2: AS TELAS DO APLICATIVO (HTML)
+       ========================================================= -->
 
-    <section id="aba-feed">
-      <div id="lista-registros" class="feed-list"></div>
-    </section>
-
-    <section id="aba-novo" class="panel" style="display: none;">
-      <h2>Novo registro</h2>
-      <form id="form-registro" onsubmit="salvarNovoRegistro(event)">
-        <div class="field">
-          <label for="novo-titulo">Título / Obra</label>
-          <input id="novo-titulo" name="titulo" type="text" placeholder="Ex.: Lambe no muro da praça" />
-        </div>
-        <div class="field">
-          <label for="novo-cidade">Cidade</label>
-          <input id="novo-cidade" name="cidade" type="text" placeholder="Ex.: Ubá, Viçosa, Belo Horizonte..." />
-        </div>
-        <div class="field">
-          <label for="novo-local">Local / Rua</label>
-          <input id="novo-local" name="local" type="text" placeholder="Ex.: Rua / esquina / ponto de referência" />
-        </div>
-        <div class="field">
-          <label for="novo-autoria">Autoria</label>
-          <input id="novo-autoria" name="autoria" type="text" placeholder="Nome, coletivo ou 'Não identificada'" />
-        </div>
-        <div class="field">
-          <label for="novo-tecnica">Técnica</label>
-          <input id="novo-tecnica" name="tecnica" type="text" placeholder="Ex.: Lambe-lambe, estêncil, grafite, pixação..." />
-        </div>
-        <div class="field">
-          <label for="novo-data">Data / Período</label>
-          <input id="novo-data" name="data_label" type="text" placeholder="Ex.: Dez/2026" />
-        </div>
-        <div class="field">
-          <label for="novo-descricao">Observações / Descrição</label>
-          <textarea id="novo-descricao" name="descricao" placeholder="Contexto do registro, estado do muro, detalhes..."></textarea>
-        </div>
-        <div class="field">
-          <label for="novo-foto">Foto (opcional)</label>
-          <input id="novo-foto" name="foto" type="file" accept="image/*" />
-        </div>
-        <div class="modal-actions">
-          <button type="button" onclick="irParaAba('feed')">Cancelar</button>
-          <button type="submit" class="primary" id="btn-salvar-novo">Registrar no arquivo</button>
-        </div>
+  <!-- TELA 0: A PORTA DO CLUBE -->
+  <div id="tela-porta">
+    <div class="caixa-porta">
+      <span class="porta-etiqueta">// BATIDA NA PORTA</span>
+      <p>Opa. Esse espaço circula só entre quem tá junto na caminhada entre Viçosa, Ubá e Ipatinga.</p>
+      <p>Antes de abrir o portão: <strong>qual é o código da roda?</strong></p>
+      <form id="form-porta" onsubmit="verificarCodigo(event)">
+        <input type="text" id="input-codigo" placeholder="digite o passe..." autocomplete="off" />
+        <button type="submit" class="btn-principal">Entrar</button>
       </form>
-    </section>
-  </main>
-
-  <nav class="bottom-nav" aria-label="Navegação principal">
-    <button type="button" id="nav-feed" class="ativo" onclick="irParaAba('feed')">FEED</button>
-    <button type="button" id="nav-novo" onclick="irParaAba('novo')">NOVO (+)</button>
-  </nav>
-
-  <!-- Modal simples para edição de texto no Modo ADM -->
-  <div id="modal-editar" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-editar">
-    <div class="modal-box">
-      <h2 id="titulo-modal-editar">Editar registro (Modo ADM)</h2>
-      <form id="form-editar" onsubmit="salvarEdicaoRegistro(event)">
-        <input type="hidden" id="edit-id" />
-        <div class="field">
-          <label for="edit-titulo">Título / Obra</label>
-          <input id="edit-titulo" type="text" />
-        </div>
-        <div class="field">
-          <label for="edit-cidade">Cidade</label>
-          <input id="edit-cidade" type="text" />
-        </div>
-        <div class="field">
-          <label for="edit-local">Local / Rua</label>
-          <input id="edit-local" type="text" />
-        </div>
-        <div class="field">
-          <label for="edit-autoria">Autoria</label>
-          <input id="edit-autoria" type="text" />
-        </div>
-        <div class="field">
-          <label for="edit-tecnica">Técnica</label>
-          <input id="edit-tecnica" type="text" />
-        </div>
-        <div class="field">
-          <label for="edit-data">Data / Período</label>
-          <input id="edit-data" type="text" />
-        </div>
-        <div class="field">
-          <label for="edit-descricao">Observações / Descrição</label>
-          <textarea id="edit-descricao"></textarea>
-        </div>
-        <div class="modal-actions">
-          <button type="button" onclick="fecharModalEditar()">Cancelar</button>
-          <button type="submit" class="primary">Salvar alterações</button>
-        </div>
-      </form>
+      <div class="erro-porta" id="erro-porta">Código não bateu. Confere com quem te mandou o link.</div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- TELA SOBREPOSTA: AVISO E REGRAS DA COMUNIDADE -->
+  <div id="modal-regras" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-regras">
+    <div class="caixa-regras">
+      <div class="regras-cabecalho">
+        <span class="regras-tag">// REGRAS DA COMUNIDADE</span>
+        <button type="button" class="btn-secundario" onclick="fecharModalRegras()">Fechar</button>
+      </div>
+
+      <h2 id="titulo-modal-regras">Antes de circular na Galeria de Rua</h2>
+
+      <div class="alerta-territorio">
+        <strong>Atenção ao território:</strong> em cidades como <strong>Viçosa</strong> (onde há projetos de endurecimento das leis contra pixação) e <strong>Ipatinga</strong> (com dinâmicas territoriais sensíveis), exposição descuidada pode gerar risco real. Este espaço é de arquivo, troca e memória entre a roda, não é vitrine pública nem material para denúncia ou espetacularização.
+      </div>
+
+      <ul class="lista-regras-curtas">
+        <li><strong>1. Não vazar o link nem o código:</strong> o acesso fica restrito a quem participa ou acompanha a troca com responsabilidade.</li>
+        <li><strong>2. Cuidado com o pico:</strong> prefira marcar só bairro/região aproximada sempre que endereço exato puder expor alguém ou um espaço sensível.</li>
+        <li><strong>3. Comentários com respeito:</strong> vale comentar com nome, vulgo ou anônimo, sem expor dados pessoais, treta gratuita ou informação que comprometa terceiros.</li>
+      </ul>
+
+      <div class="regras-acoes">
+        <button type="button" class="btn-principal" onclick="aceitarEFecharRegras()">Entendi, seguir para o app</button>
+        <button type="button" class="link-detalhes-regras" onclick="irParaRegrasNaPesquisa()">Ler regras completas na aba Pesquisa</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <header>
+      <div class="topo-marca">
+        <h1>GALERIA DE RUA<span class="ponto-vermelho"> //</span></h1>
+        <span class="cidades-topo">VIÇOSA · UBÁ · IPATINGA</span>
+      </div>
+      <button type="button" class="btn-secundario" onclick="abrirModalRegras()">Regras</button>
+    </header>
+
+    <main>
+      <!-- ABA 1: MAPA -->
+      <section id="aba-mapa" class="aba ativa">
+        <div class="filtros-cidade">
+          <button type="button" class="chip-cidade ativo" onclick="selecionarCidadeMapa(this, 'Viçosa')">Viçosa</button>
+          <button type="button" class="chip-cidade" onclick="selecionarCidadeMapa(this, 'Ubá')">Ubá</button>
+          <button type="button" class="chip-cidade" onclick="selecionarCidadeMapa(this, 'Ipatinga')">Ipatinga</button>
+        </div>
+
+        <div class="barra-status-mapa">
+          <span id="status-mapa">Centralizado em: Viçosa - MG</span>
+          <span id="contador-pinos-mapa">0 pinos</span>
+        </div>
+        <div id="mapa-principal" aria-label="Mapa de registros por cidade"></div>
+        <p class="aviso-mapa-tiles">
+          Toque nos marcadores para ver o registro. Em local aproximado, o círculo indica região sem cravar ponto exato.
+        </p>
+      </section>
+
+      <!-- ABA 2: FEED CRONOLÓGICO -->
+      <section id="aba-feed" class="aba">
+        <div class="filtros-cidade">
+          <button type="button" class="chip-cidade ativo" onclick="filtrarFeed('Todas', this)">Todas</button>
+          <button type="button" class="chip-cidade" onclick="filtrarFeed('Viçosa', this)">Viçosa</button>
+          <button type="button" class="chip-cidade" onclick="filtrarFeed('Ubá', this)">Ubá</button>
+          <button type="button" class="chip-cidade" onclick="filtrarFeed('Ipatinga', this)">Ipatinga</button>
+        </div>
+
+        <div class="aviso-sync" id="status-sync-feed">Sincronizando arquivo com a nuvem...</div>
+        <div id="lista-feed"></div>
+      </section>
+
+      <!-- ABA 3: + REGISTRO (BOLINHA NO MEIO) -->
+      <section id="aba-registro" class="aba">
+        <form id="form-registro" onsubmit="salvarRegistroTeste(event)">
+          
+          <div class="campo">
+            <label for="reg-foto">1. Foto do registro (pixo, grafite, lambe...) *</label>
+            <input type="file" id="reg-foto" accept="image/*" required onchange="mostrarPreview(event)" />
+            <img id="img-preview" class="preview-foto" alt="Prévia da foto" />
+          </div>
+
+          <div class="campo">
+            <label for="reg-cidade">2. Cidade *</label>
+            <select id="reg-cidade" required>
+              <option value="Viçosa">Viçosa</option>
+              <option value="Ubá">Ubá</option>
+              <option value="Ipatinga">Ipatinga</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="reg-autor-foto">3. Nome ou vulgo de quem tirou a foto *</label>
+            <input type="text" id="reg-autor-foto" placeholder="Ex.: Debs, anônimo, seu vulgo..." required />
+          </div>
+
+          <div class="campo">
+            <label for="reg-data-foto">4. Data em que a foto foi tirada *</label>
+            <input type="date" id="reg-data-foto" required />
+          </div>
+
+          <div class="campo">
+            <label>5. Localização *</label>
+            <label class="check-aproximado">
+              <input type="checkbox" id="reg-aproximado" onchange="alternarModoLocal()" />
+              Não colocar endereço exato (só bairro / região)
+            </label>
+
+            <div id="campos-exatos">
+              <input type="text" id="reg-rua" placeholder="Nome da rua ou avenida" style="margin-bottom: 8px;" />
+              <input type="text" id="reg-numero" placeholder="Número ou ponto de referência" />
+            </div>
+
+            <div id="campo-bairro" style="display: none;">
+              <input type="text" id="reg-bairro" placeholder="Nome do bairro ou região aproximada" />
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>6. Ajustar posição no mapa (arraste o pino ou toque no mapa)</label>
+            <div id="mini-mapa-pino" aria-label="Mini-mapa para ajustar posição do pino"></div>
+            <div class="legenda-mini-mapa" id="coords-pino-texto">
+              Posição inicial: Viçosa - MG (mude a cidade acima para recentralizar)
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="reg-tecnica">7. Técnica identificada</label>
+            <select id="reg-tecnica">
+              <option value="Spray">Spray</option>
+              <option value="Rolinho">Rolinho</option>
+              <option value="Látex / pincel">Látex / pincel</option>
+              <option value="Estêncil">Estêncil</option>
+              <option value="Lambe-lambe">Lambe-lambe</option>
+              <option value="Caneta / marcador">Caneta / marcador</option>
+              <option value="Mista">Mista</option>
+              <option value="Não identificada">Não identificada</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-principal" id="btn-salvar-registro">Registrar no arquivo</button>
+        </form>
+      </section>
+
+      <!-- ABA 4: BUSCAR POR PALAVRA-CHAVE -->
+      <section id="aba-buscar" class="aba">
+        <div class="barra-busca">
+          <input
+            type="search"
+            id="input-busca"
+            placeholder="Buscar rua, bairro, vulgo ou técnica..."
+            oninput="executarBusca()"
+          />
+          <button type="button" class="btn-limpar" onclick="limparBusca()">Limpar</button>
+        </div>
+
+        <div class="filtros-cidade" id="filtros-busca">
+          <button type="button" class="chip-cidade ativo" onclick="filtrarBuscaCidade('Todas', this)">Todas</button>
+          <button type="button" class="chip-cidade" onclick="filtrarBuscaCidade('Viçosa', this)">Viçosa</button>
+          <button type="button" class="chip-cidade" onclick="filtrarBuscaCidade('Ubá', this)">Ubá</button>
+          <button type="button" class="chip-cidade" onclick="filtrarBuscaCidade('Ipatinga', this)">Ipatinga</button>
+        </div>
+
+        <div class="dica-busca">
+          Busca por palavra-chave em local, quem registrou, cidade e técnica (ex.: rolinho, iguaçu, debs).
+        </div>
+
+        <div id="resultados-busca"></div>
+      </section>
+
+      <!-- ABA 5: PESQUISA E REGRAS DETALHADAS -->
+      <section id="aba-pesquisa" class="aba">
+        <div class="bloco-pesquisa">
+          <span class="selo-pesquisa">Pesquisa // Fragmentos marginais</span>
+          <h2>A Pesquisa &amp; a Galeria</h2>
+          <p>A pesquisa <strong>Fragmentos Marginais</strong> é uma cartografia afetiva que investiga experiências de ocupação e manifestações artísticas urbanas na Zona da Mata de Minas Gerais, acompanhando caminhadas e a vivência de coletivos como o <strong>Slam Akewí</strong> e a <strong>Batalha Clandestina</strong>, entre pixações, grafites, colantes, poesias e rimas no espaço público.</p>
+          <p>Aqui, esse mergulho ganha um desdobramento participativo: a <strong>Galeria de Rua</strong> funciona como um protótipo de rede comunitária, bem na pegada de recriar a troca direta de uma rede tipo Orkut, feita para quem cria e acompanha a arte de rua nos territórios.</p>
+          <p>Mais do que um repositório estático de fotos, mapas, fanzines, desenhos e publicações, este espaço propõe construir de forma coletiva a memória das ruas entre quem faz e quem circula pela cena, sem perder o cuidado com cada território.</p>
+          <a
+            href="https://debsmedisse.wixsite.com/fragmentos-marginais/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-principal"
+            style="display: block; text-align: center; text-decoration: none; margin-top: 14px;"
+          >Acessar site da pesquisa</a>
+        </div>
+
+        <div class="bloco-pesquisa" id="secao-regras-completas">
+          <h2>Regras da comunidade e circulação</h2>
+          <p>Por se tratar de um espaço de troca e arquivo entre conhecidos e participantes da roda, o cuidado coletivo vem antes de qualquer registro.</p>
+
+          <h3>1. Sigilo e não vazamento</h3>
+          <ul class="regras-detalhadas-lista">
+            <li>Não compartilhe o link do app nem o código da porta em grupos abertos, redes públicas ou com pessoas fora do combinado da roda.</li>
+            <li>Não faça prints, capturas de tela ou repostagens externas das fotos, comentários ou localizações sem consentimento de quem registrou e dos envolvidos.</li>
+          </ul>
+
+          <h3>2. Cuidado territorial (Viçosa, Ubá e Ipatinga)</h3>
+          <ul class="regras-detalhadas-lista">
+            <li>Cada cidade tem suas tensões: em <strong>Viçosa</strong>, o endurecimento de projetos de lei contra pixação exige atenção redobrada; em <strong>Ipatinga</strong> e demais territórios, as dinâmicas locais pedem leitura cuidadosa antes de expor qualquer ponto.</li>
+            <li>Use sempre a opção <strong>"Não colocar endereço exato (só bairro / região)"</strong> quando o número exato ou a localização precisa puder trazer exposição indevida ou risco.</li>
+          </ul>
+
+          <h3>3. Comentários, autoria e convivência</h3>
+          <ul class="regras-detalhadas-lista">
+            <li>Nos comentários e registros, você pode usar um nome, vulgo ou comentar como <strong>anônimo</strong>. Evite expor dados pessoais, rostos de terceiros, placas de veículos ou informações que comprometam alguém.</li>
+            <li>Este espaço não é para provocação, fofoca de cena, exposição de conflitos internos ou uso policial/institucional. Quebras graves de combinado podem levar à troca do código da porta.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- MENU FIXO INFERIOR (5 ITENS COM BOLINHA "+" NO MEIO) -->
+    <nav class="menu-inferior" aria-label="Navegação principal">
+      <button type="button" class="menu-btn ativo" onclick="abrirAba('mapa', this)">
+        <span>MAPA</span>
+      </button>
+
+      <button type="button" class="menu-btn" onclick="abrirAba('feed', this)">
+        <span>FEED</span>
+      </button>
+
+      <button type="button" class="menu-btn bolinha-registro" onclick="abrirAba('registro', this)" aria-label="Registrar">
+        <span>+</span>
+      </button>
+
+      <button type="button" class="menu-btn" onclick="abrirAba('buscar', this)">
+        <span>BUSCAR</span>
+      </button>
+
+      <button type="button" class="menu-btn" onclick="abrirAba('pesquisa', this)">
+        <span>PESQUISA</span>
+      </button>
+    </nav>
+  </div>
 
   <!-- =========================================================
        BLOCO 3: COMPORTAMENTO + INTEGRAÇÃO SUPABASE
        ========================================================= -->
   <script>
     const SUPABASE_URL = "https://dchgmgzpoufxjwthfkgy.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_BPNVPyWpmf_MJCyjq7tg0g_pRuOHF65";
+    const SUPABASE_KEY = "sb_publishable_BPNVPyWpmf_MJCyjq7tg0g_prUOHF65";
     const BUCKET_FOTOS = "fotos";
 
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
       : null;
 
-    // Chave de acesso simbólica do protótipo (não substitui autenticação real)
+    // Chave de acesso simbólica do protótipo (não substitui autenticação real).
     const CODIGO_SECRETO = "quemtemmaistinta";
     const EXIGIR_SENHA_POR_SESSAO = true;
 
-    // Chave do Modo ADM (troque pela sua chave antes de publicar)
-    const ADM_CHAVE = "artederuaemtransito";
-
-    let registrosCache = [];
-
-    function isAdmAtivo() {
-      return sessionStorage.getItem("modo_adm_ativo") === "true";
-    }
-
-    function atualizarEstadoVisualAdm() {
-      const ativo = isAdmAtivo();
-      const btnAdm = document.getElementById("btn-modo-adm");
-      const indicador = document.getElementById("indicador-adm");
-
-      if (btnAdm) {
-        btnAdm.classList.toggle("ativo", ativo);
-        btnAdm.textContent = ativo ? "ADM ON" : "ADM";
-      }
-      if (indicador) {
-        indicador.textContent = ativo ? "Modo ADM ativo" : "Modo público";
+    function checarModalRegrasNaEntrada() {
+      if (sessionStorage.getItem("regras_aceitas_sessao") !== "sim") {
+        document.getElementById("modal-regras").classList.add("aberto");
       }
     }
 
-    function alternarModoAdm() {
-      if (isAdmAtivo()) {
-        sessionStorage.removeItem("modo_adm_ativo");
-        atualizarEstadoVisualAdm();
-        renderizarFeed();
-        alert("Modo ADM desativado.");
+    if (EXIGIR_SENHA_POR_SESSAO && sessionStorage.getItem("acesso_liberado_sessao") === "sim") {
+      document.getElementById("tela-porta").style.display = "none";
+      checarModalRegrasNaEntrada();
+    }
+
+    function verificarCodigo(event) {
+      if (event) event.preventDefault();
+      const digitado = document.getElementById("input-codigo").value.trim().toLowerCase();
+      if (digitado === CODIGO_SECRETO) {
+        sessionStorage.setItem("acesso_liberado_sessao", "sim");
+        document.getElementById("tela-porta").style.display = "none";
+        document.getElementById("erro-porta").style.display = "none";
+        checarModalRegrasNaEntrada();
+      } else {
+        document.getElementById("erro-porta").style.display = "block";
+      }
+    }
+
+    function abrirModalRegras() {
+      document.getElementById("modal-regras").classList.add("aberto");
+    }
+
+    function fecharModalRegras() {
+      document.getElementById("modal-regras").classList.remove("aberto");
+    }
+
+    function aceitarEFecharRegras() {
+      sessionStorage.setItem("regras_aceitas_sessao", "sim");
+      fecharModalRegras();
+    }
+
+    function irParaRegrasNaPesquisa() {
+      sessionStorage.setItem("regras_aceitas_sessao", "sim");
+      fecharModalRegras();
+      const botoesMenu = document.querySelectorAll(".menu-btn");
+      const btnPesquisa = botoesMenu[4];
+      abrirAba("pesquisa", btnPesquisa);
+      setTimeout(() => {
+        const alvo = document.getElementById("secao-regras-completas");
+        if (alvo) alvo.scrollIntoView({ behavior: "smooth" });
+      }, 60);
+    }
+
+    const CENTROS_CIDADES = {
+      "Viçosa": { lat: -20.7546, lng: -42.8825, zoom: 14 },
+      "Ubá": { lat: -21.1211, lng: -42.9428, zoom: 14 },
+      "Ipatinga": { lat: -19.4683, lng: -42.5367, zoom: 13 }
+    };
+
+    const REGISTROS_INICIAIS = [
+      {
+        id: "demo-1",
+        cidade: "Viçosa",
+        autorFoto: "Debs",
+        dataFoto: "2026-12-10",
+        local: "Av. Bueno Brandão, 140",
+        aproximado: false,
+        lat: -20.7542,
+        lng: -42.8818,
+        tecnica: "Rolinho",
+        imagem: "https://placehold.co/600x400/222226/f4f3ef?text=Foto+Exemplo+Vi%C3%A7osa",
+        comentariosAbertos: false,
+        comentarios: [
+          {
+            autor: "Anônimo",
+            dataHora: "10/12",
+            texto: "Passei aí logo depois, ainda tava firme."
+          }
+        ]
+      },
+      {
+        id: "demo-2",
+        cidade: "Ubá",
+        autorFoto: "Coletivo Zona da Mata",
+        dataFoto: "2026-11-28",
+        local: "Região Central (aproximado)",
+        aproximado: true,
+        lat: -21.1215,
+        lng: -42.9422,
+        tecnica: "Spray",
+        imagem: "https://placehold.co/600x400/222226/d92b2b?text=Foto+Exemplo+Ub%C3%A1",
+        comentariosAbertos: false,
+        comentarios: []
+      },
+      {
+        id: "demo-3",
+        cidade: "Ipatinga",
+        autorFoto: "Anônimo",
+        dataFoto: "2026-12-02",
+        local: "Bairro Iguaçu (aproximado)",
+        aproximado: true,
+        lat: -19.4765,
+        lng: -42.5480,
+        tecnica: "Látex / pincel",
+        imagem: "https://placehold.co/600x400/222226/f4f3ef?text=Foto+Exemplo+Ipatinga",
+        comentariosAbertos: false,
+        comentarios: []
+      }
+    ];
+
+    let registros = [...REGISTROS_INICIAIS];
+    let cidadeMapaAtual = "Viçosa";
+    let mapaPrincipal = null;
+    let camadaPinosPrincipal = null;
+
+    let miniMapa = null;
+    let pinoRegistro = null;
+    let pinoPosAtual = { lat: CENTROS_CIDADES["Viçosa"].lat, lng: CENTROS_CIDADES["Viçosa"].lng };
+
+    function garantirMapaPrincipal() {
+      if (typeof L === "undefined") {
+        document.getElementById("status-mapa").innerText = "Sem conexão com o Leaflet (mapa offline).";
         return;
       }
 
-      const digitada = prompt("Digite a chave do Modo ADM:");
-      if (digitada === null) return;
+      if (!mapaPrincipal) {
+        const centro = CENTROS_CIDADES[cidadeMapaAtual] || CENTROS_CIDADES["Viçosa"];
+        mapaPrincipal = L.map("mapa-principal", {
+          zoomControl: true
+        }).setView([centro.lat, centro.lng], centro.zoom);
 
-      if (digitada === ADM_CHAVE) {
-        sessionStorage.setItem("modo_adm_ativo", "true");
-        atualizarEstadoVisualAdm();
-        renderizarFeed();
-        alert("Modo ADM ativado.");
-      } else {
-        alert("Chave incorreta.");
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(mapaPrincipal);
+
+        camadaPinosPrincipal = L.layerGroup().addTo(mapaPrincipal);
+      }
+
+      setTimeout(() => {
+        if (mapaPrincipal) mapaPrincipal.invalidateSize();
+      }, 80);
+
+      renderizarPinosMapa();
+    }
+
+    function criarMarcadorVermelho(ehAproximado) {
+      if (ehAproximado) {
+        return L.circleMarker([0, 0], {
+          radius: 10,
+          color: "#f4f3ef",
+          weight: 2,
+          fillColor: "#d92b2b",
+          fillOpacity: 0.72
+        });
+      }
+
+      return L.circleMarker([0, 0], {
+        radius: 8,
+        color: "#18181b",
+        weight: 2,
+        fillColor: "#d92b2b",
+        fillOpacity: 1
+      });
+    }
+
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return "";
+      const partes = String(dataISO).split("T")[0].split("-");
+      if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      return dataISO;
+    }
+
+    function formatarDataHoraCurta(isoString) {
+      const d = isoString ? new Date(isoString) : new Date();
+      if (Number.isNaN(d.getTime())) return "";
+      const dia = String(d.getDate()).padStart(2, "0");
+      const mes = String(d.getMonth() + 1).padStart(2, "0");
+      const hora = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${dia}/${mes} ${hora}:${min}`;
+    }
+
+    function renderizarPinosMapa() {
+      if (!mapaPrincipal || !camadaPinosPrincipal) return;
+      camadaPinosPrincipal.clearLayers();
+
+      const daCidade = registros.filter(r => r.cidade === cidadeMapaAtual && typeof r.lat === "number" && typeof r.lng === "number");
+      document.getElementById("contador-pinos-mapa").innerText =
+        daCidade.length === 1 ? "1 pino em " + cidadeMapaAtual : `${daCidade.length} pinos em ${cidadeMapaAtual}`;
+
+      daCidade.forEach(item => {
+        const marker = criarMarcadorVermelho(Boolean(item.aproximado));
+        marker.setLatLng([item.lat, item.lng]);
+        const dataFormatada = formatarDataBR(item.dataFoto);
+        const popupHTML = `
+          <div class="popup-pino">
+            <span class="popup-cidade">${escaparHTML(item.cidade)}</span>
+            <div><strong>Local:</strong> ${escaparHTML(item.local)}</div>
+            <div><strong>Por:</strong> ${escaparHTML(item.autorFoto)} · ${escaparHTML(dataFormatada)}</div>
+            <div><span class="popup-tecnica">${escaparHTML(item.tecnica)}</span></div>
+            <img src="${escaparAtributoURL(item.imagem)}" alt="Registro de rua" />
+          </div>
+        `;
+        marker.bindPopup(popupHTML, { maxWidth: 230 });
+        marker.addTo(camadaPinosPrincipal);
+      });
+    }
+
+    function atualizarTextoCoordPino(lat, lng) {
+      const aproxima = document.getElementById("reg-aproximado").checked;
+      const modoTexto = aproxima ? "Região aproximada" : "Ponto marcado";
+      document.getElementById("coords-pino-texto").innerText =
+        `${modoTexto}: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    }
+
+    function moverPinoRegistro(lat, lng, centralizar = false) {
+      pinoPosAtual = { lat, lng };
+      if (miniMapa && pinoRegistro) {
+        pinoRegistro.setLatLng([lat, lng]);
+        if (centralizar) {
+          miniMapa.setView([lat, lng], miniMapa.getZoom());
+        }
+      }
+      atualizarTextoCoordPino(lat, lng);
+    }
+
+    function garantirMiniMapa() {
+      if (typeof L === "undefined") {
+        document.getElementById("coords-pino-texto").innerText =
+          "Mapa interativo indisponível sem internet; usando centro da cidade escolhida.";
+        return;
+      }
+
+      if (!miniMapa) {
+        const cidadeSel = document.getElementById("reg-cidade").value || "Viçosa";
+        const centro = CENTROS_CIDADES[cidadeSel] || CENTROS_CIDADES["Viçosa"];
+        pinoPosAtual = { lat: centro.lat, lng: centro.lng };
+
+        miniMapa = L.map("mini-mapa-pino", {
+          zoomControl: true
+        }).setView([centro.lat, centro.lng], centro.zoom);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(miniMapa);
+
+        pinoRegistro = L.marker([centro.lat, centro.lng], {
+          draggable: true
+        }).addTo(miniMapa);
+
+        pinoRegistro.on("dragend", function(e) {
+          const pos = e.target.getLatLng();
+          moverPinoRegistro(pos.lat, pos.lng, false);
+        });
+
+        miniMapa.on("click", function(e) {
+          moverPinoRegistro(e.latlng.lat, e.latlng.lng, false);
+        });
+
+        atualizarTextoCoordPino(centro.lat, centro.lng);
+      }
+
+      setTimeout(() => {
+        if (miniMapa) miniMapa.invalidateSize();
+      }, 80);
+    }
+
+    function abrirAba(nomeAba, botaoClicado) {
+      document.querySelectorAll(".aba").forEach(aba => aba.classList.remove("ativa"));
+      document.getElementById("aba-" + nomeAba).classList.add("ativa");
+
+      document.querySelectorAll(".menu-btn").forEach(btn => btn.classList.remove("ativo"));
+      if (botaoClicado) botaoClicado.classList.add("ativo");
+
+      if (nomeAba === "mapa") {
+        garantirMapaPrincipal();
+      } else if (nomeAba === "registro") {
+        garantirMiniMapa();
+      } else if (nomeAba === "buscar") {
+        executarBusca();
+      } else if (nomeAba === "feed") {
+        carregarDadosDaNuvem();
       }
     }
 
-    function irParaAba(aba) {
-      const feedEl = document.getElementById("aba-feed");
-      const novoEl = document.getElementById("aba-novo");
-      const navFeed = document.getElementById("nav-feed");
-      const navNovo = document.getElementById("nav-novo");
+    function selecionarCidadeMapa(botao, cidade) {
+      cidadeMapaAtual = cidade;
+      document.querySelectorAll("#aba-mapa .chip-cidade").forEach(b => b.classList.remove("ativo"));
+      if (botao) botao.classList.add("ativo");
+      document.getElementById("status-mapa").innerText = "Centralizado em: " + cidade + " - MG";
 
-      const ehNovo = aba === "novo";
-      if (feedEl) feedEl.style.display = ehNovo ? "none" : "block";
-      if (novoEl) novoEl.style.display = ehNovo ? "block" : "none";
-      if (navFeed) navFeed.classList.toggle("ativo", !ehNovo);
-      if (navNovo) navNovo.classList.toggle("ativo", ehNovo);
+      if (!mapaPrincipal) {
+        garantirMapaPrincipal();
+        return;
+      }
+
+      const centro = CENTROS_CIDADES[cidade] || CENTROS_CIDADES["Viçosa"];
+      mapaPrincipal.setView([centro.lat, centro.lng], centro.zoom);
+      renderizarPinosMapa();
     }
 
-    function escaparHtml(texto) {
-      return String(texto ?? "")
+    function alternarModoLocal() {
+      const aproximado = document.getElementById("reg-aproximado").checked;
+      document.getElementById("campos-exatos").style.display = aproximado ? "none" : "block";
+      document.getElementById("campo-bairro").style.display = aproximado ? "block" : "none";
+      atualizarTextoCoordPino(pinoPosAtual.lat, pinoPosAtual.lng);
+    }
+
+    let arquivoFotoSelecionado = null;
+
+    function mostrarPreview(event) {
+      const arquivo = event.target.files[0];
+      arquivoFotoSelecionado = arquivo || null;
+      if (!arquivo) return;
+      const leitor = new FileReader();
+      leitor.onload = function(e) {
+        const img = document.getElementById("img-preview");
+        img.src = e.target.result;
+        img.style.display = "block";
+      };
+      leitor.readAsDataURL(arquivo);
+    }
+
+    function escaparHTML(str) {
+      return (str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/"/g, "&quot;");
     }
 
-    function renderizarFeed() {
-      const container = document.getElementById("lista-registros");
-      if (!container) return;
+    function escaparAtributoURL(url) {
+      const limpo = String(url || "").trim();
+      if (/^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(limpo)) {
+        return escaparHTML(limpo);
+      }
+      return "https://placehold.co/600x400/222226/f4f3ef?text=Sem+Imagem";
+    }
 
-      atualizarEstadoVisualAdm();
+    document.getElementById("reg-data-foto").valueAsDate = new Date();
 
-      if (!Array.isArray(registrosCache) || registrosCache.length === 0) {
-        container.innerHTML = '<div class="empty">Nenhum registro encontrado ainda.</div>';
+    document.getElementById("reg-cidade").addEventListener("change", function() {
+      const cidadeEscolhida = this.value;
+      const centro = CENTROS_CIDADES[cidadeEscolhida] || CENTROS_CIDADES["Viçosa"];
+      moverPinoRegistro(centro.lat, centro.lng, true);
+      if (miniMapa) {
+        miniMapa.setView([centro.lat, centro.lng], centro.zoom);
+      }
+    });
+
+    function alternarComentarios(idRegistro) {
+      const alvo = registros.find(r => String(r.id) === String(idRegistro));
+      if (!alvo) return;
+      alvo.comentariosAbertos = !alvo.comentariosAbertos;
+      renderizarFeed(filtroFeedAtual);
+      executarBusca();
+    }
+
+    function alternarCampoAnonimo(idRegistro, checkbox) {
+      const inputNome = document.getElementById(`com-nome-${idRegistro}`);
+      if (!inputNome) return;
+      if (checkbox.checked) {
+        inputNome.value = "";
+        inputNome.disabled = true;
+        inputNome.placeholder = "Comentará como Anônimo";
+      } else {
+        inputNome.disabled = false;
+        inputNome.placeholder = "Seu nome ou vulgo (opcional)";
+      }
+    }
+
+    async function adicionarComentario(event, idRegistro) {
+      event.preventDefault();
+      const alvo = registros.find(r => String(r.id) === String(idRegistro));
+      if (!alvo) return;
+
+      const checkAnon = document.getElementById(`com-anon-${idRegistro}`);
+      const inputNome = document.getElementById(`com-nome-${idRegistro}`);
+      const inputTexto = document.getElementById(`com-texto-${idRegistro}`);
+
+      const texto = inputTexto.value.trim();
+      if (!texto) return;
+
+      let autor = "Anônimo";
+      if (!checkAnon.checked && inputNome.value.trim()) {
+        autor = inputNome.value.trim();
+      }
+
+      const agora = new Date();
+      const rotuloHora = formatarDataHoraCurta(agora.toISOString());
+
+      if (supabaseClient && !String(alvo.id).startsWith("demo-")) {
+        const { data, error } = await supabaseClient
+          .from("comentarios")
+          .insert({
+            registro_id: alvo.id,
+            autor,
+            texto
+          })
+          .select()
+          .single();
+
+        if (error) {
+          alert("Não deu para salvar o comentário na nuvem: " + error.message);
+          return;
+        }
+
+        alvo.comentarios.push({
+          id: data.id,
+          autor: data.autor || "Anônimo",
+          dataHora: formatarDataHoraCurta(data.created_at) || rotuloHora,
+          texto: data.texto
+        });
+      } else {
+        alvo.comentarios.push({
+          autor,
+          dataHora: rotuloHora,
+          texto
+        });
+      }
+
+      alvo.comentariosAbertos = true;
+      renderizarFeed(filtroFeedAtual);
+      executarBusca();
+    }
+
+    function montarBlocoComentariosHTML(item) {
+      const listaHTML = item.comentarios.length === 0
+        ? `<div class="sem-comentarios">Nenhum comentário ainda. Puxa o papo na roda.</div>`
+        : item.comentarios.map(c => `
+            <div class="comentario-item">
+              <div class="comentario-topo">
+                <span class="comentario-autor">${escaparHTML(c.autor)}</span>
+                <span>${escaparHTML(c.dataHora)}</span>
+              </div>
+              <div class="comentario-texto">${escaparHTML(c.texto)}</div>
+            </div>
+          `).join("");
+
+      return `
+        <div class="secao-comentarios ${item.comentariosAbertos ? "aberta" : ""}" id="box-com-${item.id}">
+          <div class="lista-comentarios">${listaHTML}</div>
+          <form class="form-comentario" onsubmit="adicionarComentario(event, '${escaparHTML(String(item.id))}')">
+            <input
+              type="text"
+              id="com-nome-${item.id}"
+              placeholder="Seu nome ou vulgo (opcional)"
+            />
+            <label class="linha-anonimo">
+              <input
+                type="checkbox"
+                id="com-anon-${item.id}"
+                onchange="alternarCampoAnonimo('${escaparHTML(String(item.id))}', this)"
+              />
+              Comentar como anônimo
+            </label>
+            <textarea
+              id="com-texto-${item.id}"
+              placeholder="Escreve um recado, memória ou troca sobre o registro..."
+              required
+            ></textarea>
+            <button type="submit" class="btn-enviar-comentario">Comentar</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function montarCardHTML(item) {
+      const dataFormatada = formatarDataBR(item.dataFoto);
+      const qtdCom = item.comentarios.length;
+      const rotuloCom = qtdCom === 1 ? "1 comentário" : `${qtdCom} comentários`;
+
+      return `
+        <article class="card-pixo">
+          <div class="card-topo">
+            <span class="tag-cidade">${escaparHTML(item.cidade)}</span>
+            <span>Foto de ${escaparHTML(dataFormatada)}</span>
+          </div>
+          <img class="card-img" src="${escaparAtributoURL(item.imagem)}" alt="Registro de rua" />
+          <div class="card-corpo">
+            <div class="card-linha"><strong>Local:</strong> ${escaparHTML(item.local)}</div>
+            <div class="card-linha"><strong>Registro por:</strong> ${escaparHTML(item.autorFoto)}</div>
+            <div class="card-rodape-meta">
+              <span class="badge-tecnica">${escaparHTML(item.tecnica)}</span>
+              <button type="button" class="btn-comentar-toggle" onclick="alternarComentarios('${escaparHTML(String(item.id))}')">
+                💬 ${rotuloCom}
+              </button>
+            </div>
+          </div>
+          ${montarBlocoComentariosHTML(item)}
+        </article>
+      `;
+    }
+
+    let filtroFeedAtual = "Todas";
+
+    function renderizarFeed(filtroCidade = "Todas") {
+      filtroFeedAtual = filtroCidade;
+      const container = document.getElementById("lista-feed");
+      container.innerHTML = "";
+
+      const filtrados = filtroCidade === "Todas"
+        ? registros
+        : registros.filter(r => r.cidade === filtroCidade);
+
+      filtrados.forEach(item => {
+        container.innerHTML += montarCardHTML(item);
+      });
+    }
+
+    function filtrarFeed(cidade, botao) {
+      document.querySelectorAll("#aba-feed .chip-cidade").forEach(b => b.classList.remove("ativo"));
+      if (botao) botao.classList.add("ativo");
+      renderizarFeed(cidade);
+    }
+
+    // BUSCA POR PALAVRA-CHAVE
+    let cidadeBuscaAtiva = "Todas";
+
+    function normalizarTexto(texto) {
+      return (texto || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "");
+    }
+
+    function filtrarBuscaCidade(cidade, botao) {
+      cidadeBuscaAtiva = cidade;
+      document.querySelectorAll("#filtros-busca .chip-cidade").forEach(b => b.classList.remove("ativo"));
+      if (botao) botao.classList.add("ativo");
+      executarBusca();
+    }
+
+    function executarBusca() {
+      const termo = normalizarTexto(document.getElementById("input-busca").value.trim());
+      const container = document.getElementById("resultados-busca");
+
+      const filtrados = registros.filter(item => {
+        const bateCidade = cidadeBuscaAtiva === "Todas" || item.cidade === cidadeBuscaAtiva;
+        if (!bateCidade) return false;
+        if (!termo) return true;
+
+        const textosComentarios = (item.comentarios || []).map(c => `${c.autor} ${c.texto}`).join(" ");
+        const alvo = normalizarTexto(
+          `${item.cidade} ${item.autorFoto} ${item.local} ${item.tecnica} ${item.dataFoto} ${textosComentarios}`
+        );
+        return alvo.includes(termo);
+      });
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `<div class="vazio-busca">Nada encontrado para esse termo. Tenta outra palavra-chave ou troca a cidade.</div>`;
         return;
       }
 
-      const adm = isAdmAtivo();
-
-      container.innerHTML = registrosCache.map((item) => {
-        const fotoUrl = item.foto_url || item.imagem_url || item.foto || "";
-        const titulo = item.titulo || item.local || "Registro de rua";
-        const cidade = item.cidade || "";
-        const local = item.local || "";
-        const autoria = item.autoria || "";
-        const tecnica = item.tecnica || "";
-        const dataLabel = item.data_label || "";
-        const descricao = item.descricao || item.observacoes || "";
-
-        const metaPartes = [cidade, local, autoria, tecnica, dataLabel]
-          .filter(Boolean)
-          .map((p) => `<span>${escaparHtml(p)}</span>`)
-          .join("");
-
-        const botoesAdm = adm
-          ? `
-            <div class="adm-acoes">
-              <button type="button" onclick="abrirModalEditar('${escaparHtml(item.id)}')">Editar</button>
-              <button type="button" class="danger" onclick="apagarRegistro('${escaparHtml(item.id)}')">Apagar</button>
-            </div>
-          `
-          : "";
-
-        return `
-          <article class="card" data-id="${escaparHtml(item.id)}">
-            ${fotoUrl ? `<img src="${escaparHtml(fotoUrl)}" alt="${escaparHtml(titulo)}" loading="lazy" />` : ""}
-            <div class="card-body">
-              <h3 class="card-title">${escaparHtml(titulo)}</h3>
-              ${metaPartes ? `<div class="card-meta">${metaPartes}</div>` : ""}
-              ${descricao ? `<p class="card-desc">${escaparHtml(descricao)}</p>` : ""}
-              ${botoesAdm}
-            </div>
-          </article>
-        `;
-      }).join("");
+      container.innerHTML = filtrados.map(montarCardHTML).join("");
     }
 
-    async function carregarRegistros() {
-      const statusEl = document.getElementById("status-sinc");
+    function limparBusca() {
+      document.getElementById("input-busca").value = "";
+      executarBusca();
+    }
+
+    function comprimirImagemParaUpload(arquivo, larguraMaxima = 1200, qualidade = 0.8) {
+      return new Promise((resolve, reject) => {
+        if (!arquivo) {
+          reject(new Error("Nenhuma foto selecionada."));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            let { width, height } = img;
+            if (width > larguraMaxima) {
+              height = Math.round((height * larguraMaxima) / width);
+              width = larguraMaxima;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob(
+              blob => {
+                if (!blob) {
+                  reject(new Error("Falha ao processar a foto."));
+                  return;
+                }
+                resolve(blob);
+              },
+              "image/jpeg",
+              qualidade
+            );
+          };
+          img.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("Erro ao abrir o arquivo."));
+        reader.readAsDataURL(arquivo);
+      });
+    }
+
+    async function carregarDadosDaNuvem() {
+      const statusEl = document.getElementById("status-sync-feed");
       if (!supabaseClient) {
-        if (statusEl) statusEl.textContent = "Cliente Supabase não inicializado.";
+        if (statusEl) statusEl.innerText = "Modo local (Supabase não inicializado).";
         return;
       }
 
-      if (statusEl) statusEl.textContent = "Sincronizando registros...";
+      if (statusEl) statusEl.innerText = "Sincronizando registros e comentários da nuvem...";
 
-      const { data, error } = await supabaseClient
+      const { data: rowsRegistros, error: errReg } = await supabaseClient
         .from("registros")
         .select("*")
         .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error("Erro ao carregar registros:", error);
-        if (statusEl) statusEl.textContent = "Erro ao carregar registros.";
+      if (errReg) {
+        if (statusEl) statusEl.innerText = "Mostrando registros locais (erro ao ler nuvem: " + errReg.message + ").";
         return;
       }
 
-      registrosCache = data || [];
-      renderizarFeed();
+      const { data: rowsComentarios } = await supabaseClient
+        .from("comentarios")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+      const comentariosPorRegistro = new Map();
+      (rowsComentarios || []).forEach(c => {
+        const chave = String(c.registro_id);
+        if (!comentariosPorRegistro.has(chave)) {
+          comentariosPorRegistro.set(chave, []);
+        }
+        comentariosPorRegistro.get(chave).push({
+          id: c.id,
+          autor: c.autor || "Anônimo",
+          dataHora: formatarDataHoraCurta(c.created_at),
+          texto: c.texto
+        });
+      });
+
+      const abertosAntes = new Set(
+        registros.filter(r => r.comentariosAbertos).map(r => String(r.id))
+      );
+
+      const registrosNuvem = (rowsRegistros || []).map(r => ({
+        id: r.id,
+        cidade: r.cidade,
+        autorFoto: r.autoria || "Anônimo",
+        dataFoto: r.data_label || (r.created_at ? String(r.created_at).split("T")[0] : "2026-12-14"),
+        local: r.local,
+        aproximado: r.precisao === "aproximado",
+        lat: Number(r.lat),
+        lng: Number(r.lng),
+        tecnica: r.tecnica || "Registro urbano",
+        imagem: r.imagem_url,
+        comentariosAbertos: abertosAntes.has(String(r.id)),
+        comentarios: comentariosPorRegistro.get(String(r.id)) || []
+      }));
+
+      registros = [...registrosNuvem, ...REGISTROS_INICIAIS];
+
+      renderizarFeed(filtroFeedAtual);
+      executarBusca();
+      renderizarPinosMapa();
+
       if (statusEl) {
-        statusEl.textContent = `${registrosCache.length} registro(s) sincronizado(s)`;
+        statusEl.innerText = registrosNuvem.length === 0
+          ? "Conectado à nuvem — envie o primeiro registro para aparecer para todos."
+          : `Sincronizado com a nuvem (${registrosNuvem.length} ${registrosNuvem.length === 1 ? "registro compartilhado" : "registros compartilhados"}).`;
       }
     }
 
-    async function enviarFotoSeExistir(arquivo) {
-      if (!arquivo || !supabaseClient) return null;
-
-      const extensao = arquivo.name && arquivo.name.includes(".")
-        ? arquivo.name.split(".").pop().toLowerCase()
-        : "jpg";
-      const nomeArquivo = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`;
-
-      const { error: uploadError } = await supabaseClient
-        .storage
-        .from(BUCKET_FOTOS)
-        .upload(nomeArquivo, arquivo, { upsert: false });
-
-      if (uploadError) {
-        console.error("Erro no upload da foto:", uploadError);
-        throw uploadError;
-      }
-
-      const { data: publicData } = supabaseClient
-        .storage
-        .from(BUCKET_FOTOS)
-        .getPublicUrl(nomeArquivo);
-
-      return publicData ? publicData.publicUrl : null;
-    }
-
-    async function salvarNovoRegistro(event) {
+    async function salvarRegistroTeste(event) {
       event.preventDefault();
-      if (!supabaseClient) {
-        alert("Conexão com Supabase indisponível.");
+
+      const botaoSalvar = document.getElementById("btn-salvar-registro");
+      const cidade = document.getElementById("reg-cidade").value;
+      const autorFoto = document.getElementById("reg-autor-foto").value.trim() || "Anônimo";
+      const dataFoto = document.getElementById("reg-data-foto").value;
+      const aproximado = document.getElementById("reg-aproximado").checked;
+      const tecnica = document.getElementById("reg-tecnica").value;
+
+      let localTexto = "";
+      if (aproximado) {
+        const bairro = document.getElementById("reg-bairro").value.trim();
+        if (!bairro) {
+          alert("Preencha o bairro ou região aproximada antes de registrar.");
+          return;
+        }
+        localTexto = `${bairro} (aproximado)`;
+      } else {
+        const rua = document.getElementById("reg-rua").value.trim();
+        const num = document.getElementById("reg-numero").value.trim();
+        if (!rua) {
+          alert("Preencha o nome da rua ou avenida antes de registrar.");
+          return;
+        }
+        localTexto = num ? `${rua}, ${num}` : rua;
+      }
+
+      if (!arquivoFotoSelecionado) {
+        alert("Escolha uma foto antes de registrar.");
         return;
       }
 
-      const btn = document.getElementById("btn-salvar-novo");
-      if (btn) btn.disabled = true;
+      const latFinal = typeof pinoPosAtual.lat === "number" ? pinoPosAtual.lat : CENTROS_CIDADES[cidade].lat;
+      const lngFinal = typeof pinoPosAtual.lng === "number" ? pinoPosAtual.lng : CENTROS_CIDADES[cidade].lng;
+
+      botaoSalvar.disabled = true;
+      botaoSalvar.innerText = "Enviando para a nuvem...";
 
       try {
-        const arquivoFoto = document.getElementById("novo-foto")?.files?.[0] || null;
-        let fotoUrl = null;
-
-        if (arquivoFoto) {
-          fotoUrl = await enviarFotoSeExistir(arquivoFoto);
+        if (!supabaseClient) {
+          throw new Error("Cliente Supabase não carregou.");
         }
 
-        const payload = {
-          titulo: document.getElementById("novo-titulo")?.value.trim() || null,
-          cidade: document.getElementById("novo-cidade")?.value.trim() || null,
-          local: document.getElementById("novo-local")?.value.trim() || null,
-          autoria: document.getElementById("novo-autoria")?.value.trim() || null,
-          tecnica: document.getElementById("novo-tecnica")?.value.trim() || null,
-          data_label: document.getElementById("novo-data")?.value.trim() || null,
-          descricao: document.getElementById("novo-descricao")?.value.trim() || null
-        };
+        const blobComprimido = await comprimirImagemParaUpload(arquivoFotoSelecionado);
+        const nomeArquivo = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
 
-        if (fotoUrl) {
-          payload.foto_url = fotoUrl;
+        const { error: uploadError } = await supabaseClient.storage
+          .from(BUCKET_FOTOS)
+          .upload(nomeArquivo, blobComprimido, {
+            contentType: "image/jpeg",
+            upsert: false
+          });
+
+        if (uploadError) {
+          throw new Error("Falha no upload da foto: " + uploadError.message);
         }
 
-        const { error } = await supabaseClient
+        const { data: urlData } = supabaseClient.storage
+          .from(BUCKET_FOTOS)
+          .getPublicUrl(nomeArquivo);
+
+        const imagemUrl = urlData && urlData.publicUrl ? urlData.publicUrl : "";
+        if (!imagemUrl) {
+          throw new Error("Não foi possível obter o link público da imagem.");
+        }
+
+        const { data: inserido, error: insertError } = await supabaseClient
           .from("registros")
-          .insert([payload]);
+          .insert({
+            cidade,
+            local: localTexto,
+            autoria: autorFoto,
+            tecnica,
+            data_label: dataFoto,
+            precisao: aproximado ? "aproximado" : "exato",
+            lat: latFinal,
+            lng: lngFinal,
+            imagem_url: imagemUrl
+          })
+          .select()
+          .single();
 
-        if (error) throw error;
+        if (insertError) {
+          throw new Error("Falha ao salvar na tabela registros: " + insertError.message);
+        }
 
-        document.getElementById("form-registro")?.reset();
-        irParaAba("feed");
-        await carregarRegistros();
-      } catch (err) {
-        console.error("Erro ao salvar registro:", err);
-        alert("Não foi possível registrar agora. Confira os campos ou tente novamente.");
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    function abrirModalEditar(id) {
-      if (!isAdmAtivo()) {
-        alert("Ative o Modo ADM primeiro.");
-        return;
-      }
-
-      const item = registrosCache.find((r) => String(r.id) === String(id));
-      if (!item) return;
-
-      document.getElementById("edit-id").value = item.id;
-      document.getElementById("edit-titulo").value = item.titulo || "";
-      document.getElementById("edit-cidade").value = item.cidade || "";
-      document.getElementById("edit-local").value = item.local || "";
-      document.getElementById("edit-autoria").value = item.autoria || "";
-      document.getElementById("edit-tecnica").value = item.tecnica || "";
-      document.getElementById("edit-data").value = item.data_label || "";
-      document.getElementById("edit-descricao").value = item.descricao || item.observacoes || "";
-
-      document.getElementById("modal-editar")?.classList.add("aberto");
-    }
-
-    function fecharModalEditar() {
-      document.getElementById("modal-editar")?.classList.remove("aberto");
-    }
-
-    async function salvarEdicaoRegistro(event) {
-      event.preventDefault();
-      if (!isAdmAtivo() || !supabaseClient) return;
-
-      const id = document.getElementById("edit-id").value;
-      const atualizacoes = {
-        titulo: document.getElementById("edit-titulo").value.trim() || null,
-        cidade: document.getElementById("edit-cidade").value.trim() || null,
-        local: document.getElementById("edit-local").value.trim() || null,
-        autoria: document.getElementById("edit-autoria").value.trim() || null,
-        tecnica: document.getElementById("edit-tecnica").value.trim() || null,
-        data_label: document.getElementById("edit-data").value.trim() || null,
-        descricao: document.getElementById("edit-descricao").value.trim() || null
-      };
-
-      const { error } = await supabaseClient
-        .from("registros")
-        .update(atualizacoes)
-        .eq("id", id);
-
-      if (error) {
-        console.error("Erro ao editar registro:", error);
-        alert("Erro ao salvar edição no Supabase.");
-        return;
-      }
-
-      fecharModalEditar();
-      await carregarRegistros();
-    }
-
-    async function apagarRegistro(id) {
-      if (!isAdmAtivo() || !supabaseClient) return;
-
-      const confirmar = confirm("Tem certeza que deseja apagar este registro?");
-      if (!confirmar) return;
-
-      const { error } = await supabaseClient
-        .from("registros")
-        .delete()
-        .eq("id", id);
-
-      if (error) {
-        console.error("Erro ao apagar registro:", error);
-        alert("Erro ao apagar registro no Supabase.");
-        return;
-      }
-
-      await carregarRegistros();
-    }
-
-    function assinarTempoReal() {
-      if (!supabaseClient || typeof supabaseClient.channel !== "function") return;
-
-      supabaseClient
-        .channel("registros-realtime")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "registros" },
-          () => {
-            carregarRegistros();
-          }
-        )
-        .subscribe();
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      atualizarEstadoVisualAdm();
-      carregarRegistros();
-      assinarTempoReal();
-
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.warn("Falha ao registrar Service Worker:", err);
+        registros.unshift({
+          id: inserido.id,
+          cidade: inserido.cidade,
+          autorFoto: inserido.autoria,
+          dataFoto: inserido.data_label || dataFoto,
+          local: inserido.local,
+          aproximado: inserido.precisao === "aproximado",
+          lat: Number(inserido.lat),
+          lng: Number(inserido.lng),
+          tecnica: inserido.tecnica,
+          imagem: inserido.imagem_url,
+          comentariosAbertos: false,
+          comentarios: []
         });
+
+        arquivoFotoSelecionado = null;
+        renderizarFeed("Todas");
+        executarBusca();
+        renderizarPinosMapa();
+        document.getElementById("status-sync-feed").innerText =
+          "Novo registro salvo na nuvem e visível para quem abrir o app.";
+
+        document.getElementById("form-registro").reset();
+        document.getElementById("img-preview").style.display = "none";
+        document.getElementById("reg-data-foto").valueAsDate = new Date();
+        alternarModoLocal();
+
+        const centroNovaCidade = CENTROS_CIDADES[cidade] || CENTROS_CIDADES["Viçosa"];
+        moverPinoRegistro(centroNovaCidade.lat, centroNovaCidade.lng, true);
+
+        const btnFeed = document.querySelectorAll(".menu-btn")[1];
+        abrirAba("feed", btnFeed);
+      } catch (err) {
+        alert(err.message || "Erro ao enviar registro para o Supabase.");
+      } finally {
+        botaoSalvar.disabled = false;
+        botaoSalvar.innerText = "Registrar no arquivo";
       }
-    });
+    }
+
+    renderizarFeed();
+    executarBusca();
+    garantirMapaPrincipal();
+    carregarDadosDaNuvem();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
