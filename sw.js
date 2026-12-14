@@ -1,4 +1,4 @@
-const CACHE_NAME = "galeria-de-rua-v1";
+const CACHE_NAME = "galeria-de-rua-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
