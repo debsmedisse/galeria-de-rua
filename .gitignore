@@ -1,0 +1,12 @@
+# Arquivos temporários e de sistema
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+*~
+
+# Pastas de editores / dependências locais
+.vscode/
+.idea/
+node_modules/
