@@ -1658,7 +1658,12 @@ atualizarBotaoAdm();
       const dataFormatada = formatarDataBR(item.dataFoto);
       const qtdCom = item.comentarios.length;
       const rotuloCom = qtdCom === 1 ? "1 comentário" : `${qtdCom} comentários`;
-
+const botoesAdmHTML = isAdmAtivo()
+  ? `<div class="card-adm-acoes">
+       <button type="button" class="btn-secundario" onclick="editarRegistro('${escaparAtributoURL(String(item.id ?? ""))}')">Editar</button>
+       <button type="button" class="btn-secundario" onclick="apagarRegistro('${escaparAtributoURL(String(item.id ?? ""))}')">Apagar</button>
+     </div>`
+  : "";
       return `
         <article class="card-pixo">
           <div class="card-topo">
@@ -1670,6 +1675,7 @@ atualizarBotaoAdm();
             <div class="card-linha"><strong>Local:</strong> ${escaparHTML(item.local)}</div>
             <div class="card-linha"><strong>Registro por:</strong> ${escaparHTML(item.autorFoto)}</div>
             <div class="card-rodape-meta">
+            ${botoesAdmHTML}
               <span class="badge-tecnica">${escaparHTML(item.tecnica)}</span>
               <button type="button" class="btn-comentar-toggle" onclick="alternarComentarios('${escaparHTML(String(item.id))}')">
                 💬 ${rotuloCom}
