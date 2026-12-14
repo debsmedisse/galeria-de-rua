@@ -36,5 +36,4 @@ Protótipo de web app instalável (PWA) vinculado à pesquisa **Fragmentos Margi
 
 ## Limitações conhecidas do protótipo
 
-- **Sem backend / banco de dados:** os registros e comentários adicionados durante o uso ficam na memória da sessão atual do navegador e não são sincronizados entre dispositivos nem salvos permanentemente após recarregar.
 - **Senha no front-end:** o código de acesso no JavaScript atua apenas como combinados da roda em ambiente estático, não como autenticação segura.
