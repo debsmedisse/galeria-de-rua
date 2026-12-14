@@ -2039,7 +2039,7 @@ const botoesAdmHTML = isAdmAtivo()
           comentariosAbertos: false,
           comentarios: []
         });
-
+        await carregarDadosDaNuvem();
         arquivoFotoSelecionado = null;
         renderizarFeed("Todas");
         executarBusca();
