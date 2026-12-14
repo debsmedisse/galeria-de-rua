@@ -1188,7 +1188,77 @@ function alternarModoAdm() {
 }
 
 atualizarBotaoAdm();
+async function apagarRegistro(id) {
+  if (!isAdmAtivo()) {
+    alert("Ative o modo ADM primeiro.");
+    return;
+  }
+  if (!id) return;
 
+  const confirmar = confirm("Tem certeza que deseja apagar este registro?");
+  if (!confirmar) return;
+
+  if (!supabaseClient) {
+    alert("Cliente Supabase não inicializado.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("registros")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erro ao apagar registro:", error);
+    alert("Erro ao apagar o registro no Supabase.");
+    return;
+  }
+
+  if (typeof renderizarFeed === "function") {
+    renderizarFeed();
+  } else if (typeof carregarRegistros === "function") {
+    carregarRegistros();
+  }
+}
+
+async function editarRegistro(id) {
+  if (!isAdmAtivo()) {
+    alert("Ative o modo ADM primeiro.");
+    return;
+  }
+  if (!id) return;
+
+  if (!supabaseClient) {
+    alert("Cliente Supabase não inicializado.");
+    return;
+  }
+
+  const novoLocal = prompt("Novo local:");
+  if (novoLocal === null) return;
+
+  const novaTecnica = prompt("Nova técnica:");
+  if (novaTecnica === null) return;
+
+  const { error } = await supabaseClient
+    .from("registros")
+    .update({
+      local: novoLocal.trim(),
+      tecnica: novaTecnica.trim()
+    })
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erro ao editar registro:", error);
+    alert("Erro ao atualizar o registro no Supabase.");
+    return;
+  }
+
+  if (typeof renderizarFeed === "function") {
+    renderizarFeed();
+  } else if (typeof carregarRegistros === "function") {
+    carregarRegistros();
+  }
+}
     function checarModalRegrasNaEntrada() {
       if (sessionStorage.getItem("regras_aceitas_sessao") !== "sim") {
         document.getElementById("modal-regras").classList.add("aberto");
