@@ -1730,8 +1730,8 @@ async function editarRegistro(id) {
       const rotuloCom = qtdCom === 1 ? "1 comentário" : `${qtdCom} comentários`;
 const botoesAdmHTML = isAdmAtivo()
   ? `<div class="card-adm-acoes">
-       <button type="button" class="btn-secundario" onclick="editarRegistro('${escaparAtributoURL(String(item.id ?? ""))}')">Editar</button>
-       <button type="button" class="btn-secundario" onclick="apagarRegistro('${escaparAtributoURL(String(item.id ?? ""))}')">Apagar</button>
+       <button type="button" class="btn-secundario" onclick="editarRegistro('${escaparAtributo(String(item.id ?? ""))}')">Editar</button>
+<button type="button" class="btn-secundario" onclick="apagarRegistro('${escaparAtributo(String(item.id ?? ""))}')">Apagar</button>
      </div>`
   : "";
       return `
