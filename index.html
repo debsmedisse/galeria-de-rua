@@ -1155,6 +1155,39 @@
     // Chave de acesso simbólica do protótipo (não substitui autenticação real).
     const CODIGO_SECRETO = "quemtemmaistinta";
     const EXIGIR_SENHA_POR_SESSAO = true;
+    const ADM_CHAVE = "artederuaemtransito";
+
+function isAdmAtivo() {
+  return sessionStorage.getItem("modo_adm_ativo") === "sim";
+}
+
+function atualizarBotaoAdm() {
+  const btn = document.getElementById("btn-modo-adm");
+  if (!btn) return;
+  btn.textContent = isAdmAtivo() ? "ADM: ON" : "ADM";
+}
+
+function alternarModoAdm() {
+  if (isAdmAtivo()) {
+    sessionStorage.removeItem("modo_adm_ativo");
+    atualizarBotaoAdm();
+    if (typeof renderizarFeed === "function") renderizarFeed();
+    return;
+  }
+
+  const digitada = prompt("Digite a chave do modo ADM:");
+  if (!digitada) return;
+
+  if (digitada.trim() === ADM_CHAVE) {
+    sessionStorage.setItem("modo_adm_ativo", "sim");
+    atualizarBotaoAdm();
+    if (typeof renderizarFeed === "function") renderizarFeed();
+  } else {
+    alert("Chave incorreta.");
+  }
+}
+
+atualizarBotaoAdm();
 
     function checarModalRegrasNaEntrada() {
       if (sessionStorage.getItem("regras_aceitas_sessao") !== "sim") {
