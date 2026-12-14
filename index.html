@@ -121,6 +121,11 @@
       background-color: var(--destaque-hover);
     }
 
+    .btn-principal:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
     .btn-secundario {
       padding: 8px 12px;
       background-color: var(--bg-card);
@@ -327,6 +332,14 @@
       font-weight: bold;
     }
 
+    .aviso-sync {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--texto-suave);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
     /* ABA 1: MAPA OPENSTREETMAP (LEAFLET) */
     .barra-status-mapa {
       display: flex;
@@ -356,7 +369,6 @@
       line-height: 1.45;
     }
 
-    /* Contraste suave nos tiles do OSM sem quebrar a leitura */
     .leaflet-tile-pane {
       filter: brightness(0.86) contrast(1.06) saturate(0.88);
     }
@@ -861,6 +873,7 @@
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
   ></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -958,6 +971,7 @@
           <button type="button" class="chip-cidade" onclick="filtrarFeed('Ipatinga', this)">Ipatinga</button>
         </div>
 
+        <div class="aviso-sync" id="status-sync-feed">Sincronizando arquivo com a nuvem...</div>
         <div id="lista-feed"></div>
       </section>
 
@@ -1029,7 +1043,7 @@
             </select>
           </div>
 
-          <button type="submit" class="btn-principal">Registrar no arquivo</button>
+          <button type="submit" class="btn-principal" id="btn-salvar-registro">Registrar no arquivo</button>
         </form>
       </section>
 
@@ -1126,9 +1140,17 @@
   </div>
 
   <!-- =========================================================
-       BLOCO 3: COMPORTAMENTO BÁSICO (JAVASCRIPT)
+       BLOCO 3: COMPORTAMENTO + INTEGRAÇÃO SUPABASE
        ========================================================= -->
   <script>
+    const SUPABASE_URL = "https://dchgmgzpoufxjwthfkgy.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_BPNVPyWpmf_MJCyjq7tg0g_prUOHF65";
+    const BUCKET_FOTOS = "fotos";
+
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
     // Chave de acesso simbólica do protótipo (não substitui autenticação real).
     const CODIGO_SECRETO = "quemtemmaistinta";
     const EXIGIR_SENHA_POR_SESSAO = true;
@@ -1188,6 +1210,58 @@
       "Ipatinga": { lat: -19.4683, lng: -42.5367, zoom: 13 }
     };
 
+    const REGISTROS_INICIAIS = [
+      {
+        id: "demo-1",
+        cidade: "Viçosa",
+        autorFoto: "Debs",
+        dataFoto: "2026-12-10",
+        local: "Av. Bueno Brandão, 140",
+        aproximado: false,
+        lat: -20.7542,
+        lng: -42.8818,
+        tecnica: "Rolinho",
+        imagem: "https://placehold.co/600x400/222226/f4f3ef?text=Foto+Exemplo+Vi%C3%A7osa",
+        comentariosAbertos: false,
+        comentarios: [
+          {
+            autor: "Anônimo",
+            dataHora: "10/12",
+            texto: "Passei aí logo depois, ainda tava firme."
+          }
+        ]
+      },
+      {
+        id: "demo-2",
+        cidade: "Ubá",
+        autorFoto: "Coletivo Zona da Mata",
+        dataFoto: "2026-11-28",
+        local: "Região Central (aproximado)",
+        aproximado: true,
+        lat: -21.1215,
+        lng: -42.9422,
+        tecnica: "Spray",
+        imagem: "https://placehold.co/600x400/222226/d92b2b?text=Foto+Exemplo+Ub%C3%A1",
+        comentariosAbertos: false,
+        comentarios: []
+      },
+      {
+        id: "demo-3",
+        cidade: "Ipatinga",
+        autorFoto: "Anônimo",
+        dataFoto: "2026-12-02",
+        local: "Bairro Iguaçu (aproximado)",
+        aproximado: true,
+        lat: -19.4765,
+        lng: -42.5480,
+        tecnica: "Látex / pincel",
+        imagem: "https://placehold.co/600x400/222226/f4f3ef?text=Foto+Exemplo+Ipatinga",
+        comentariosAbertos: false,
+        comentarios: []
+      }
+    ];
+
+    let registros = [...REGISTROS_INICIAIS];
     let cidadeMapaAtual = "Viçosa";
     let mapaPrincipal = null;
     let camadaPinosPrincipal = null;
@@ -1243,6 +1317,23 @@
       });
     }
 
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return "";
+      const partes = String(dataISO).split("T")[0].split("-");
+      if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      return dataISO;
+    }
+
+    function formatarDataHoraCurta(isoString) {
+      const d = isoString ? new Date(isoString) : new Date();
+      if (Number.isNaN(d.getTime())) return "";
+      const dia = String(d.getDate()).padStart(2, "0");
+      const mes = String(d.getMonth() + 1).padStart(2, "0");
+      const hora = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${dia}/${mes} ${hora}:${min}`;
+    }
+
     function renderizarPinosMapa() {
       if (!mapaPrincipal || !camadaPinosPrincipal) return;
       camadaPinosPrincipal.clearLayers();
@@ -1254,12 +1345,12 @@
       daCidade.forEach(item => {
         const marker = criarMarcadorVermelho(Boolean(item.aproximado));
         marker.setLatLng([item.lat, item.lng]);
-        const dataFormatada = item.dataFoto.split("-").reverse().join("/");
+        const dataFormatada = formatarDataBR(item.dataFoto);
         const popupHTML = `
           <div class="popup-pino">
             <span class="popup-cidade">${escaparHTML(item.cidade)}</span>
             <div><strong>Local:</strong> ${escaparHTML(item.local)}</div>
-            <div><strong>Por:</strong> ${escaparHTML(item.autorFoto)} · ${dataFormatada}</div>
+            <div><strong>Por:</strong> ${escaparHTML(item.autorFoto)} · ${escaparHTML(dataFormatada)}</div>
             <div><span class="popup-tecnica">${escaparHTML(item.tecnica)}</span></div>
             <img src="${escaparAtributoURL(item.imagem)}" alt="Registro de rua" />
           </div>
@@ -1342,6 +1433,8 @@
         garantirMiniMapa();
       } else if (nomeAba === "buscar") {
         executarBusca();
+      } else if (nomeAba === "feed") {
+        carregarDadosDaNuvem();
       }
     }
 
@@ -1368,15 +1461,16 @@
       atualizarTextoCoordPino(pinoPosAtual.lat, pinoPosAtual.lng);
     }
 
-    let fotoAtualBase64 = "";
+    let arquivoFotoSelecionado = null;
+
     function mostrarPreview(event) {
       const arquivo = event.target.files[0];
+      arquivoFotoSelecionado = arquivo || null;
       if (!arquivo) return;
       const leitor = new FileReader();
       leitor.onload = function(e) {
-        fotoAtualBase64 = e.target.result;
         const img = document.getElementById("img-preview");
-        img.src = fotoAtualBase64;
+        img.src = e.target.result;
         img.style.display = "block";
       };
       leitor.readAsDataURL(arquivo);
@@ -1398,57 +1492,6 @@
       return "https://placehold.co/600x400/222226/f4f3ef?text=Sem+Imagem";
     }
 
-    const registros = [
-      {
-        id: 1,
-        cidade: "Viçosa",
-        autorFoto: "Debs",
-        dataFoto: "2026-12-10",
-        local: "Av. Bueno Brandão, 140",
-        aproximado: false,
-        lat: -20.7542,
-        lng: -42.8818,
-        tecnica: "Rolinho",
-        imagem: "https://placehold.co/600x400/222226/f4f3ef?text=Foto+Exemplo+Vi%C3%A7osa",
-        comentariosAbertos: false,
-        comentarios: [
-          {
-            autor: "Anônimo",
-            dataHora: "10/12",
-            texto: "Passei aí logo depois, ainda tava firme."
-          }
-        ]
-      },
-      {
-        id: 2,
-        cidade: "Ubá",
-        autorFoto: "Coletivo Zona da Mata",
-        dataFoto: "2026-11-28",
-        local: "Região Central (aproximado)",
-        aproximado: true,
-        lat: -21.1215,
-        lng: -42.9422,
-        tecnica: "Spray",
-        imagem: "https://placehold.co/600x400/222226/d92b2b?text=Foto+Exemplo+Ub%C3%A1",
-        comentariosAbertos: false,
-        comentarios: []
-      },
-      {
-        id: 3,
-        cidade: "Ipatinga",
-        autorFoto: "Anônimo",
-        dataFoto: "2026-12-02",
-        local: "Bairro Iguaçu (aproximado)",
-        aproximado: true,
-        lat: -19.4765,
-        lng: -42.5480,
-        tecnica: "Látex / pincel",
-        imagem: "https://placehold.co/600x400/222226/f4f3ef?text=Foto+Exemplo+Ipatinga",
-        comentariosAbertos: false,
-        comentarios: []
-      }
-    ];
-
     document.getElementById("reg-data-foto").valueAsDate = new Date();
 
     document.getElementById("reg-cidade").addEventListener("change", function() {
@@ -1461,7 +1504,7 @@
     });
 
     function alternarComentarios(idRegistro) {
-      const alvo = registros.find(r => r.id === idRegistro);
+      const alvo = registros.find(r => String(r.id) === String(idRegistro));
       if (!alvo) return;
       alvo.comentariosAbertos = !alvo.comentariosAbertos;
       renderizarFeed(filtroFeedAtual);
@@ -1481,9 +1524,9 @@
       }
     }
 
-    function adicionarComentario(event, idRegistro) {
+    async function adicionarComentario(event, idRegistro) {
       event.preventDefault();
-      const alvo = registros.find(r => r.id === idRegistro);
+      const alvo = registros.find(r => String(r.id) === String(idRegistro));
       if (!alvo) return;
 
       const checkAnon = document.getElementById(`com-anon-${idRegistro}`);
@@ -1499,18 +1542,39 @@
       }
 
       const agora = new Date();
-      const dia = String(agora.getDate()).padStart(2, "0");
-      const mes = String(agora.getMonth() + 1).padStart(2, "0");
-      const hora = String(agora.getHours()).padStart(2, "0");
-      const min = String(agora.getMinutes()).padStart(2, "0");
+      const rotuloHora = formatarDataHoraCurta(agora.toISOString());
 
-      alvo.comentarios.push({
-        autor,
-        dataHora: `${dia}/${mes} ${hora}:${min}`,
-        texto
-      });
+      if (supabaseClient && !String(alvo.id).startsWith("demo-")) {
+        const { data, error } = await supabaseClient
+          .from("comentarios")
+          .insert({
+            registro_id: alvo.id,
+            autor,
+            texto
+          })
+          .select()
+          .single();
+
+        if (error) {
+          alert("Não deu para salvar o comentário na nuvem: " + error.message);
+          return;
+        }
+
+        alvo.comentarios.push({
+          id: data.id,
+          autor: data.autor || "Anônimo",
+          dataHora: formatarDataHoraCurta(data.created_at) || rotuloHora,
+          texto: data.texto
+        });
+      } else {
+        alvo.comentarios.push({
+          autor,
+          dataHora: rotuloHora,
+          texto
+        });
+      }
+
       alvo.comentariosAbertos = true;
-
       renderizarFeed(filtroFeedAtual);
       executarBusca();
     }
@@ -1531,7 +1595,7 @@
       return `
         <div class="secao-comentarios ${item.comentariosAbertos ? "aberta" : ""}" id="box-com-${item.id}">
           <div class="lista-comentarios">${listaHTML}</div>
-          <form class="form-comentario" onsubmit="adicionarComentario(event, ${item.id})">
+          <form class="form-comentario" onsubmit="adicionarComentario(event, '${escaparHTML(String(item.id))}')">
             <input
               type="text"
               id="com-nome-${item.id}"
@@ -1541,7 +1605,7 @@
               <input
                 type="checkbox"
                 id="com-anon-${item.id}"
-                onchange="alternarCampoAnonimo(${item.id}, this)"
+                onchange="alternarCampoAnonimo('${escaparHTML(String(item.id))}', this)"
               />
               Comentar como anônimo
             </label>
@@ -1557,7 +1621,7 @@
     }
 
     function montarCardHTML(item) {
-      const dataFormatada = item.dataFoto.split("-").reverse().join("/");
+      const dataFormatada = formatarDataBR(item.dataFoto);
       const qtdCom = item.comentarios.length;
       const rotuloCom = qtdCom === 1 ? "1 comentário" : `${qtdCom} comentários`;
 
@@ -1565,7 +1629,7 @@
         <article class="card-pixo">
           <div class="card-topo">
             <span class="tag-cidade">${escaparHTML(item.cidade)}</span>
-            <span>Foto de ${dataFormatada}</span>
+            <span>Foto de ${escaparHTML(dataFormatada)}</span>
           </div>
           <img class="card-img" src="${escaparAtributoURL(item.imagem)}" alt="Registro de rua" />
           <div class="card-corpo">
@@ -1573,7 +1637,7 @@
             <div class="card-linha"><strong>Registro por:</strong> ${escaparHTML(item.autorFoto)}</div>
             <div class="card-rodape-meta">
               <span class="badge-tecnica">${escaparHTML(item.tecnica)}</span>
-              <button type="button" class="btn-comentar-toggle" onclick="alternarComentarios(${item.id})">
+              <button type="button" class="btn-comentar-toggle" onclick="alternarComentarios('${escaparHTML(String(item.id))}')">
                 💬 ${rotuloCom}
               </button>
             </div>
@@ -1651,11 +1715,125 @@
       executarBusca();
     }
 
-    function salvarRegistroTeste(event) {
+    function comprimirImagemParaUpload(arquivo, larguraMaxima = 1200, qualidade = 0.8) {
+      return new Promise((resolve, reject) => {
+        if (!arquivo) {
+          reject(new Error("Nenhuma foto selecionada."));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            let { width, height } = img;
+            if (width > larguraMaxima) {
+              height = Math.round((height * larguraMaxima) / width);
+              width = larguraMaxima;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob(
+              blob => {
+                if (!blob) {
+                  reject(new Error("Falha ao processar a foto."));
+                  return;
+                }
+                resolve(blob);
+              },
+              "image/jpeg",
+              qualidade
+            );
+          };
+          img.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("Erro ao abrir o arquivo."));
+        reader.readAsDataURL(arquivo);
+      });
+    }
+
+    async function carregarDadosDaNuvem() {
+      const statusEl = document.getElementById("status-sync-feed");
+      if (!supabaseClient) {
+        if (statusEl) statusEl.innerText = "Modo local (Supabase não inicializado).";
+        return;
+      }
+
+      if (statusEl) statusEl.innerText = "Sincronizando registros e comentários da nuvem...";
+
+      const { data: rowsRegistros, error: errReg } = await supabaseClient
+        .from("registros")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (errReg) {
+        if (statusEl) statusEl.innerText = "Mostrando registros locais (erro ao ler nuvem: " + errReg.message + ").";
+        return;
+      }
+
+      const { data: rowsComentarios } = await supabaseClient
+        .from("comentarios")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+      const comentariosPorRegistro = new Map();
+      (rowsComentarios || []).forEach(c => {
+        const chave = String(c.registro_id);
+        if (!comentariosPorRegistro.has(chave)) {
+          comentariosPorRegistro.set(chave, []);
+        }
+        comentariosPorRegistro.get(chave).push({
+          id: c.id,
+          autor: c.autor || "Anônimo",
+          dataHora: formatarDataHoraCurta(c.created_at),
+          texto: c.texto
+        });
+      });
+
+      const abertosAntes = new Set(
+        registros.filter(r => r.comentariosAbertos).map(r => String(r.id))
+      );
+
+      const registrosNuvem = (rowsRegistros || []).map(r => ({
+        id: r.id,
+        cidade: r.cidade,
+        autorFoto: r.autoria || "Anônimo",
+        dataFoto: r.data_label || (r.created_at ? String(r.created_at).split("T")[0] : "2026-12-14"),
+        local: r.local,
+        aproximado: r.precisao === "aproximado",
+        lat: Number(r.lat),
+        lng: Number(r.lng),
+        tecnica: r.tecnica || "Registro urbano",
+        imagem: r.imagem_url,
+        comentariosAbertos: abertosAntes.has(String(r.id)),
+        comentarios: comentariosPorRegistro.get(String(r.id)) || []
+      }));
+
+      registros = [...registrosNuvem, ...REGISTROS_INICIAIS];
+
+      renderizarFeed(filtroFeedAtual);
+      executarBusca();
+      renderizarPinosMapa();
+
+      if (statusEl) {
+        statusEl.innerText = registrosNuvem.length === 0
+          ? "Conectado à nuvem — envie o primeiro registro para aparecer para todos."
+          : `Sincronizado com a nuvem (${registrosNuvem.length} ${registrosNuvem.length === 1 ? "registro compartilhado" : "registros compartilhados"}).`;
+      }
+    }
+
+    async function salvarRegistroTeste(event) {
       event.preventDefault();
 
+      const botaoSalvar = document.getElementById("btn-salvar-registro");
       const cidade = document.getElementById("reg-cidade").value;
-      const autorFoto = document.getElementById("reg-autor-foto").value.trim();
+      const autorFoto = document.getElementById("reg-autor-foto").value.trim() || "Anônimo";
       const dataFoto = document.getElementById("reg-data-foto").value;
       const aproximado = document.getElementById("reg-aproximado").checked;
       const tecnica = document.getElementById("reg-tecnica").value;
@@ -1678,45 +1856,110 @@
         localTexto = num ? `${rua}, ${num}` : rua;
       }
 
+      if (!arquivoFotoSelecionado) {
+        alert("Escolha uma foto antes de registrar.");
+        return;
+      }
+
       const latFinal = typeof pinoPosAtual.lat === "number" ? pinoPosAtual.lat : CENTROS_CIDADES[cidade].lat;
       const lngFinal = typeof pinoPosAtual.lng === "number" ? pinoPosAtual.lng : CENTROS_CIDADES[cidade].lng;
 
-      registros.unshift({
-        id: Date.now(),
-        cidade,
-        autorFoto,
-        dataFoto,
-        local: localTexto,
-        aproximado,
-        lat: latFinal,
-        lng: lngFinal,
-        tecnica,
-        imagem: fotoAtualBase64 || "https://placehold.co/600x400/222226/d92b2b?text=Novo+Registro",
-        comentariosAbertos: false,
-        comentarios: []
-      });
+      botaoSalvar.disabled = true;
+      botaoSalvar.innerText = "Enviando para a nuvem...";
 
-      fotoAtualBase64 = "";
-      renderizarFeed("Todas");
-      executarBusca();
-      renderizarPinosMapa();
+      try {
+        if (!supabaseClient) {
+          throw new Error("Cliente Supabase não carregou.");
+        }
 
-      document.getElementById("form-registro").reset();
-      document.getElementById("img-preview").style.display = "none";
-      document.getElementById("reg-data-foto").valueAsDate = new Date();
-      alternarModoLocal();
+        const blobComprimido = await comprimirImagemParaUpload(arquivoFotoSelecionado);
+        const nomeArquivo = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
 
-      const centroNovaCidade = CENTROS_CIDADES[cidade] || CENTROS_CIDADES["Viçosa"];
-      moverPinoRegistro(centroNovaCidade.lat, centroNovaCidade.lng, true);
+        const { error: uploadError } = await supabaseClient.storage
+          .from(BUCKET_FOTOS)
+          .upload(nomeArquivo, blobComprimido, {
+            contentType: "image/jpeg",
+            upsert: false
+          });
 
-      const btnFeed = document.querySelectorAll(".menu-btn")[1];
-      abrirAba("feed", btnFeed);
+        if (uploadError) {
+          throw new Error("Falha no upload da foto: " + uploadError.message);
+        }
+
+        const { data: urlData } = supabaseClient.storage
+          .from(BUCKET_FOTOS)
+          .getPublicUrl(nomeArquivo);
+
+        const imagemUrl = urlData && urlData.publicUrl ? urlData.publicUrl : "";
+        if (!imagemUrl) {
+          throw new Error("Não foi possível obter o link público da imagem.");
+        }
+
+        const { data: inserido, error: insertError } = await supabaseClient
+          .from("registros")
+          .insert({
+            cidade,
+            local: localTexto,
+            autoria: autorFoto,
+            tecnica,
+            data_label: dataFoto,
+            precisao: aproximado ? "aproximado" : "exato",
+            lat: latFinal,
+            lng: lngFinal,
+            imagem_url: imagemUrl
+          })
+          .select()
+          .single();
+
+        if (insertError) {
+          throw new Error("Falha ao salvar na tabela registros: " + insertError.message);
+        }
+
+        registros.unshift({
+          id: inserido.id,
+          cidade: inserido.cidade,
+          autorFoto: inserido.autoria,
+          dataFoto: inserido.data_label || dataFoto,
+          local: inserido.local,
+          aproximado: inserido.precisao === "aproximado",
+          lat: Number(inserido.lat),
+          lng: Number(inserido.lng),
+          tecnica: inserido.tecnica,
+          imagem: inserido.imagem_url,
+          comentariosAbertos: false,
+          comentarios: []
+        });
+
+        arquivoFotoSelecionado = null;
+        renderizarFeed("Todas");
+        executarBusca();
+        renderizarPinosMapa();
+        document.getElementById("status-sync-feed").innerText =
+          "Novo registro salvo na nuvem e visível para quem abrir o app.";
+
+        document.getElementById("form-registro").reset();
+        document.getElementById("img-preview").style.display = "none";
+        document.getElementById("reg-data-foto").valueAsDate = new Date();
+        alternarModoLocal();
+
+        const centroNovaCidade = CENTROS_CIDADES[cidade] || CENTROS_CIDADES["Viçosa"];
+        moverPinoRegistro(centroNovaCidade.lat, centroNovaCidade.lng, true);
+
+        const btnFeed = document.querySelectorAll(".menu-btn")[1];
+        abrirAba("feed", btnFeed);
+      } catch (err) {
+        alert(err.message || "Erro ao enviar registro para o Supabase.");
+      } finally {
+        botaoSalvar.disabled = false;
+        botaoSalvar.innerText = "Registrar no arquivo";
+      }
     }
 
     renderizarFeed();
     executarBusca();
     garantirMapaPrincipal();
-  
+    carregarDadosDaNuvem();
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
